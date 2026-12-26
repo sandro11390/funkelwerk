@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Funkelwerk</title>
+<meta name="claude:search" content="Funkelwerk is a learning game that teaches electric circuits to children from 8 with no prior knowledge. Kids place batteries, lamps, switches, LEDs, resistors and motors on a board, watch the current flow and answer a short question after each of 15 levels, then build freely. Bright yellow workshop look with a copper-wire hedgehog. Also: Stromkreis Lernspiel, Elektronik für Kinder, circuit simulator, science game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#22304f;--red:#d8372e;--sun:#ffcb3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sun);color:var(--ink);font:500 17px/1.3 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{width:min(520px,100%);margin:auto;padding:10px 14px 18px;display:grid;gap:8px}
+header{display:flex;gap:6px;align-items:center}
+h1{font-size:28px;font-weight:800;line-height:1.05;margin:0;flex:1}
+button{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:0;border-radius:14px;min-height:44px;padding:4px 12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,g:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#say{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:center;min-height:104px}
+#say div{background:#fff;border-radius:18px 18px 18px 4px;padding:9px 13px}
+#say b{display:block;font-weight:800;font-size:19px;line-height:1.15}
+#talk{min-height:36px;padding:0 10px;background:#ffeab0;margin-top:4px}
+#board{display:block;width:100%;border-radius:20px;background:#fff;touch-action:manipulation}
+#goals{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;font-size:15px}
+#goals li{background:#ffe08a;border-radius:12px;padding:4px 10px 4px 6px;display:flex;gap:6px;align-items:center;font-weight:700}
+#goals li::before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);flex:none}
+#goals .ok{background:#22304f;color:#fff}#goals .ok::before{border-color:var(--sun);background:var(--sun)}
+#tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#c98242;border-radius:18px;padding:10px;min-height:96px;align-items:center;color:#fff;font-weight:700;box-shadow:inset 0 6px 0 #a9682f}
+#tray button{display:grid;justify-items:center;padding:2px 4px 3px;width:92px;font-size:14px;line-height:1.15;position:relative;touch-action:none}
+#tray button svg{width:76px;height:44px;pointer-events:none}
+#tray button[aria-pressed=true]{background:var(--ink);color:#fff}#tray button[aria-pressed=true] svg{background:#fff;border-radius:10px}
+#tray i{position:absolute;right:-5px;top:-7px;background:var(--red);color:#fff;border-radius:12px;min-width:24px;font-style:normal;font-size:14px;line-height:24px;text-align:center}
+footer{display:flex;gap:6px}footer button{flex:1 1 auto;padding:4px 8px;font-size:16px}footer [aria-pressed=true]{background:var(--ink);color:#fff}
+#ghost{position:fixed;width:96px;height:56px;pointer-events:none;z-index:5;transform:translate(-50%,-80%)}
+dialog{border:0;border-radius:24px;padding:20px;width:min(460px,calc(100% - 24px));color:var(--ink);background:#fff;max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(34,48,79,.6)}
+h2{font-size:28px;font-weight:800;line-height:1.1;margin:0 0 6px}
+p{margin:0 0 12px}
+#opts{display:grid;gap:8px;margin-bottom:10px}#opts button{background:#ffe9ad;text-align:left;min-height:50px}
+#opts .r{background:#22304f;color:#fff}#opts .f{background:#f7c9c4}
+.go{background:var(--red);color:#fff;width:100%;font-size:19px;min-height:52px}
+#list{display:grid;gap:6px;margin-bottom:12px}#list button{display:flex;gap:10px;align-items:center;background:#ffe9ad;text-align:left}
+#list button>span:nth-child(2){flex:1}#list svg{width:44px;flex:none}
+.safe{background:#fbd9d5;border-radius:14px;padding:10px 12px;font-size:16px}
+.slot{cursor:pointer}.slot .hole{animation:pu 1.4s infinite alternate}@keyframes pu{to{stroke:#d8372e}}
+.spin{animation:sp .7s linear infinite}.spin.l{animation-direction:reverse}@keyframes sp{to{transform:rotate(360deg)}}
+.ring{animation:ri .35s infinite alternate}@keyframes ri{from{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.slot .hole,.ring{animation:none}.spin{animation-duration:4s}}
+[hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>Funkelwerk</h1><button id="snd">Ton an</button><button id="map">Level</button></header>
+<section id="say"><svg id="igel" viewBox="0 0 100 100" role="img" aria-label="Krix, der Kupferigel"></svg><div aria-live="polite"><b id="ti"></b><span id="tx"></span> <button id="talk" hidden>Vorlesen</button></div></section>
+<svg id="board" role="group" aria-label="Bautafel"></svg>
+<ul id="goals"></ul>
+<div id="tray"></div>
+<footer><button id="sym" aria-pressed="false">Schaltplan</button><button id="tip">Hilfe</button><button id="del" aria-pressed="false">Weg damit</button><button id="re">Neu</button></footer>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),U=100,M=40,esc=s=>s;
+const N={w:'Kabel',b:'Batterie',l:'Lampe',s:'Schalter',r:'Widerstand',d:'LED',m:'Propeller',z:'Summer',k:'Löffel',c:'Münze',o:'Holzstab',g:'Radiergummi'};
+const RES={w:.01,l:10,r:47,m:12,z:15,k:.05,c:.05};
+const ring=o=>({h00:'w',h10:'w',h20:'w',h02:'w',h12:'w',h22:'w',v00:'w',v01:'w',v30:'w',v31:'w',...o});
+const LV=[
+{t:'Der Kreis',x:'Strom läuft nur im Kreis. Hier fehlt ein Stück! Lege das Kabel in die Lücke.',b:ring({v01:'b-',h10:'l',h12:0}),y:{w:1},g:[['Lampe leuchtet',c=>c.on('l')]],h:'Tippe auf das Kabel unten und dann auf die Lücke.',
+ a:'Ein Stromkreis muss geschlossen sein. Schon eine kleine Lücke stoppt den Strom.',q:'Was passiert, wenn der Kreis eine Lücke hat?',o:['Der Strom bleibt stehen','Der Strom springt immer hinüber','Die Lampe wird heller']},
+{t:'Die Batterie',x:'Die Batterie schiebt den Strom an. Baue sie ein und schließe den Kreis.',b:ring({v01:0,h10:'l',h22:0}),y:{b:1,w:1},g:[['Lampe leuchtet',c=>c.on('l')]],h:'Du brauchst beide Teile: die Batterie und das Kabel.',
+ a:'Die Batterie hat zwei Enden: Plus und Minus. Der Strom läuft von Plus durch den Kreis bis Minus.',q:'Was macht die Batterie?',o:['Sie treibt den Strom an','Sie bremst den Strom','Sie macht das Kabel länger']},
+{t:'Der Schalter',x:'Mit einem Schalter öffnest und schließt du den Kreis. Baue ihn ein und tippe ihn dann an!',b:ring({v01:'b-',h10:'l',h12:0}),y:{s:1,w:1},g:[['Schalter zu: Lampe an',c=>c.sw[0]===1&&c.on('l')],['Schalter auf: Lampe aus',c=>c.sw[0]===0&&!c.on('l')]],h:'Lege den Schalter in die Lücke. Tippe ihn dann mehrmals an.',
+ a:'Ein offener Schalter ist eine Lücke. Ein geschlossener Schalter ist wie ein Kabel.',q:'Der Schalter ist offen. Was ist mit der Lampe?',o:['Sie ist aus','Sie ist an','Sie blinkt']},
+{t:'Wer leitet?',x:'Manche Dinge lassen Strom durch, andere nicht. Probiere alle vier aus!',b:ring({v01:'b-',h10:'l',h12:0}),y:{k:1,o:1,c:1,g:1},g:'kocg'.split('').map(k=>[N[k]+' getestet',c=>c.has(k),1]),h:'Lege ein Ding in die Lücke. Dann nimm das nächste.',
+ a:'Metall leitet Strom. Holz und Gummi leiten ihn nicht. Solche Stoffe heißen Isolatoren.',q:'Was leitet den Strom gut?',o:['Ein Löffel aus Metall','Ein Stab aus Holz','Ein Radiergummi']},
+{t:'Doppelte Kraft',x:'Zwei Batterien schieben stärker. Aber sie müssen in dieselbe Richtung schieben!',b:ring({v01:'b-',h10:'l',h12:0}),y:{b:1},g:[['Lampe leuchtet sehr hell',c=>c.min('l')>.4]],h:'Bleibt die Lampe dunkel? Tippe auf deine Batterie, dann dreht sie sich um.',
+ a:'Plus gehört an Minus. Dann helfen sich die Batterien. Schieben sie gegeneinander, fließt kein Strom.',q:'Wie helfen sich zwei Batterien?',o:['Plus der einen an Minus der anderen','Plus an Plus','Das ist egal']},
+{t:'In einer Reihe',x:'Setze zwei Lampen hintereinander in den Kreis. Schau genau: Wie hell sind sie?',b:ring({v01:'b-',h00:0,h20:0}),y:{l:2},g:[['Beide Lampen leuchten',c=>c.n('l')===2&&c.on('l')]],h:'In jede Lücke kommt eine Lampe.',
+ a:'In einer Reihe teilen sich die Lampen die Kraft der Batterie. Darum leuchten sie schwächer. Geht eine kaputt, sind beide aus.',q:'Zwei Lampen in einer Reihe leuchten …',o:['schwächer als eine allein','heller als eine allein','abwechselnd']},
+{t:'Jede mit eigenem Weg',x:'Gib der zweiten Lampe einen eigenen Weg. Dann leuchten beide hell!',b:ring({v01:'b-',v30:'l',h02:0,v20:0,v21:'w'}),y:{l:1,w:1},g:[['Beide Lampen leuchten hell',c=>c.n('l')===2&&c.min('l')>.2]],h:'Die Lampe gehört in den Weg in der Mitte, das Kabel nach unten.',
+ a:'Das heißt Parallelschaltung. Jede Lampe hat ihren eigenen Weg zur Batterie. So ist es auch bei den Lampen zu Hause.',q:'Bei eigenen Wegen geht eine Lampe kaputt. Und die andere?',o:['Sie leuchtet weiter','Sie geht auch aus','Sie dreht sich um']},
+{t:'Der Kurzschluss',x:'Oje, der Strom nimmt eine Abkürzung! Nimm das falsche Kabel weg.',b:ring({v01:'b-',v30:'l',h20:0,h12:0,v10:0,v11:'w'}),p:{h20:'w',h12:'w',v10:'w'},y:{},g:[['Lampe leuchtet',c=>c.on('l')],['Kein Kurzschluss',c=>!c.short&&c.on('l')]],h:'Suche das Kabel, das an der Lampe vorbeiführt. Tippe es an, um es wegzunehmen.',
+ a:'Ohne Lampe im Weg fließt viel zu viel Strom. Kabel und Batterie werden heiß. Das ist gefährlich!',q:'Warum ist ein Kurzschluss gefährlich?',o:['Es wird sehr heiß','Es wird sehr kalt','Es wird sehr laut']},
+{t:'Der Propeller',x:'Im Propeller steckt ein Motor. Baue die Batterie ein. Und dann drehe sie um!',b:ring({v01:0,h10:'m'}),y:{b:1},g:[['Dreht rechts herum',c=>c.dir('m')>0,1],['Dreht links herum',c=>c.dir('m')<0,1]],h:'Tippe auf die Batterie, um sie umzudrehen.',
+ a:'Ein Motor macht aus Strom Bewegung. Fließt der Strom andersherum, dreht er sich auch andersherum.',q:'Wie ändert der Motor seine Richtung?',o:['Man dreht die Batterie um','Man nimmt ein längeres Kabel','Man pustet']},
+{t:'Die Einbahnstraße',x:'Eine LED ist ein kleines Licht. Sie lässt Strom nur in eine Richtung durch.',b:ring({v01:'b-',h00:'r',h20:0}),y:{d:1},f:{d:-1},g:[['LED leuchtet',c=>c.on('d')]],h:'Tippe auf die LED, um sie umzudrehen. Ihr Pfeil zeigt, wohin der Strom darf.',
+ a:'Die LED ist wie eine Einbahnstraße. Der Strom muss in Pfeilrichtung fließen, von Plus nach Minus.',q:'Die LED bleibt dunkel. Was probierst du zuerst?',o:['Die LED umdrehen','Fester drücken','Das Licht im Zimmer ausmachen']},
+{t:'Der Aufpasser',x:'Zu viel Strom macht eine LED kaputt. Der Widerstand bremst ihn. Baue beide ein!',b:ring({v01:'b-',h00:0,h20:0}),y:{d:1,r:1,w:1},g:[['LED leuchtet sicher',c=>c.on('d')&&!c.burn]],h:'Eine Lücke ist für die LED, die andere für den Widerstand. Das Kabel brauchst du nicht.',
+ a:'Ein Widerstand ist wie eine enge Stelle im Rohr. Er lässt weniger Strom durch und schützt die LED.',q:'Was macht ein Widerstand?',o:['Er bremst den Strom','Er macht Strom','Er speichert Licht']},
+{t:'Die Klingel',x:'Jetzt baust du fast alles selbst: eine Klingel mit Schalter!',b:ring({v01:0,h10:0,h12:0}),y:{b:1,z:1,s:1},g:[['Es summt',c=>c.on('z')&&c.sw[0]===1],['Schalter auf: Ruhe',c=>c.sw[0]===0&&c.has('b')&&c.has('z')&&!c.on('z')]],h:'Jedes Teil kommt in eine Lücke. Dann tippe auf den Schalter.',
+ a:'Ein Summer macht aus Strom ein Geräusch. So funktioniert auch eine einfache Türklingel.',q:'Welche drei Teile hat deine Klingel?',o:['Batterie, Schalter, Summer','Lampe, Holz, Kabel','Zwei Löffel und eine Münze']},
+{t:'Der Tresor: UND',x:'Die Lampe soll nur leuchten, wenn beide Schalter zu sind. Eine Lücke darf leer bleiben!',b:ring({v01:'b-',h10:0,h20:0,v31:'l',v10:'w',h11:0,v20:'w'}),y:{s:2,w:1},g:[['Beide zu: an',c=>c.two&&c.sum===2&&c.on('l')],['Nur der erste zu: aus',c=>c.two&&c.sum===1&&c.sw[0]&&!c.on('l')],['Nur der zweite zu: aus',c=>c.two&&c.sum===1&&c.sw[1]&&!c.on('l')]],h:'Setze die Schalter oben hintereinander. Probiere dann alle Möglichkeiten.',
+ a:'Der erste UND der zweite Schalter müssen zu sein. Computer rechnen mit Millionen solcher Schaltungen.',q:'Bei UND ist nur ein Schalter zu. Die Lampe ist …',o:['aus','an','halb an']},
+{t:'Zwei Türen: ODER',x:'Jetzt soll ein Schalter allein genügen, egal welcher. Wie musst du bauen?',b:ring({v01:'b-',h10:0,h20:0,v31:'l',v10:'w',h11:0,v20:'w'}),y:{s:2,w:1},g:[['Nur der erste zu: an',c=>c.two&&c.sum===1&&c.sw[0]&&c.on('l')],['Nur der zweite zu: an',c=>c.two&&c.sum===1&&c.sw[1]&&c.on('l')],['Beide auf: aus',c=>c.two&&!c.sum&&!c.on('l')]],h:'Setze die Schalter übereinander, jeder auf einen eigenen Weg. Das Kabel kommt oben rechts hin.',
+ a:'Der erste ODER der zweite Schalter reicht. Jeder Schalter hat seinen eigenen Weg.',q:'Bei ODER sind beide Schalter zu. Die Lampe ist …',o:['an','aus','kaputt']},
+{t:'Meisterstück',x:'Baue ein Zimmer: Lampe und Propeller, jeder mit eigenem Schalter!',b:ring({v01:'b-',v20:0,v21:0,v30:0,v31:0}),y:{l:1,m:1,s:2},g:[['Nur die Lampe ist an',c=>c.n('l')&&c.n('m')&&c.on('l')&&!c.on('m')],['Nur der Propeller dreht sich',c=>c.n('l')&&c.n('m')&&c.on('m')&&!c.on('l')]],h:'In jeden der beiden Wege gehören ein Schalter und ein Gerät.',
+ a:'Du kannst jetzt Schaltungen planen, bauen und prüfen. Genau das machen auch Elektronikerinnen und Elektroniker!',q:'Warum hat jedes Gerät seinen eigenen Weg?',o:['Damit man es einzeln schalten kann','Damit es schöner aussieht','Damit die Batterie größer wird']}];
+const FREE={t:'Freies Basteln',x:'Baue, was du willst! Tippe auf ein Teil und dann auf eine Stelle der Tafel.',free:1,g:[],h:'Beginne mit Batterie, Lampe und Kabeln. Denk an den geschlossenen Kreis!'};
+let lv=0,P,tray,got,sel=null,sym=false,snd=true,ac,hum,C,db={d:{},q:{},lv:0},done,shift=[];
+try{db={...db,...JSON.parse(localStorage.getItem('fw-1')||'{}')};snd=db.snd!==false}catch{}
+const save=()=>{try{db.lv=lv;db.snd=snd;localStorage.setItem('fw-1',JSON.stringify(db))}catch{}};
+const cur=()=>lv<0?FREE:LV[lv],rows=()=>lv<0?3:2;
+const ends=e=>{const x=+e[1],y=+e[2];return [y*4+x,e[0]==='h'?y*4+x+1:(y+1)*4+x]};
+function solve(){
+ const E=Object.entries(P).filter(([,p])=>p.k),on={};let V;
+ for(let it=0;it<12;it++){
+  const n=16,A=Array.from({length:n},(_,i)=>{const r=Array(n+1).fill(0);r[i]=1e-9;return r});
+  const add=(a,b,G,I)=>{A[a][a]+=G;A[b][b]+=G;A[a][b]-=G;A[b][a]-=G;A[b][n]+=I;A[a][n]-=I}; // I speist Knoten b
+  for(const [e,p] of E){const [a,b]=ends(e);if(p.k==='b')add(a,b,2,6*p.d);else if(p.k==='d'){if(on[e])add(a,b,.2,-.4*p.d)}else if(p.k==='s'){if(p.c)add(a,b,100,0)}else if(RES[p.k])add(a,b,1/RES[p.k],0)}
+  for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];if(f)for(let c=i;c<=n;c++)A[r][c]-=f*A[i][c]}}
+  V=Array(n);for(let i=n-1;i>=0;i--){let s=A[i][n];for(let c=i+1;c<n;c++)s-=A[i][c]*V[c];V[i]=s/A[i][i]}
+  let ch=false;for(const [e,p] of E)if(p.k==='d'){const [a,b]=ends(e),v=(V[a]-V[b])*p.d;if(!on[e]&&v>2.001){on[e]=ch=true}else if(on[e]&&v<2){on[e]=false;ch=true}}
+  if(!ch)break}
+ const I={};let short=false,burn=false;
+ for(const [e,p] of E){const [a,b]=ends(e),v=V[a]-V[b];let i=0;if(p.k==='b'){i=v*2+6*p.d;if(Math.abs(i)>2)short=true}else if(p.k==='d'){if(on[e])i=(v-2*p.d)*.2}else if(p.k==='s')i=p.c?v*100:0;else if(RES[p.k])i=v/RES[p.k];if(p.k==='d'&&Math.abs(i)>.1)burn=true;I[e]=Math.abs(i)<.003?0:i}
+ const of=k=>E.filter(([,p])=>p.k===k).map(([e])=>I[e]),sw=E.filter(([,p])=>p.k==='s').sort((a,b)=>a[0]<b[0]?-1:1).map(([,p])=>p.c?1:0);
+ const lim={l:.05,m:.05,z:.05,d:.005};
+ C={I,short,burn,sw,sum:sw.reduce((a,b)=>a+b,0),two:sw.length===2,n:k=>of(k).length,has:k=>of(k).length>0,min:k=>Math.min(...of(k).map(Math.abs)),on:k=>of(k).length>0&&of(k).every(i=>Math.abs(i)>lim[k]),dir:k=>{const e=E.find(([,p])=>p.k===k);return e?I[e[0]]*(e[1].d||1):0}};
+}
+// Alle Teile werden von (0,0) nach (100,0) gezeichnet
+function art(p,i=0,s=sym,vert=false){
+ const a=Math.abs(i),k=p.k,wire=(x,y)=>`<path d="M${x} 0H${y}" stroke="${s?'#22304f':'#c4682a'}" stroke-width="${s?5:9}" stroke-linecap="round"/>${s?'':`<path d="M${x} -2H${y}" stroke="#f0a467" stroke-width="2.5" stroke-linecap="round"/>`}`;
+ const ends=(l,r)=>wire(0,l)+wire(r,100),st='fill="#fff" stroke="#22304f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"',fl=p.d<0?'transform="rotate(180 50 0)"':'';
+ const glow=(c,m)=>a>.004?`<circle cx="50" r="${24+Math.min(1,a/m)*26}" fill="${c}" opacity="${.2+Math.min(1,a/m)*.4}"/>`:'';
+ const lamp=glow('#ffc21a',.5),ld=glow('#ff4f45',.03),bad=k==='d'&&a>.1;
+ if(s){
+  if(k==='w'||k==='k'||k==='c')return wire(0,100);
+  if(k==='b')return `<g ${fl}>${ends(43,57)}<path d="M57-25V25M43-12V12" ${st}/><path d="M68-22h12M74-28v12" ${st} style="stroke-width:3.5"/></g>`;
+  if(k==='l')return ends(28,72)+lamp+`<circle cx="50" r="22" ${st} ${a>.05?'style="fill:#ffe48a"':''}/><path d="M34.5-15.5l31 31M65.5-15.5l-31 31" ${st}/>`;
+  if(k==='s')return ends(26,74)+`<path d="M26 0L${p.c?'74 0':'70-24'}" ${st}/><circle cx="26" r="4" fill="#22304f"/><circle cx="74" r="4" fill="#22304f"/>`;
+  if(k==='r')return ends(24,76)+`<rect x="24" y="-11" width="52" height="22" ${st}/>`;
+  if(k==='d')return ld+`<g ${fl}>${ends(34,66)}<path d="M34-18V18L64 0ZM66-18V18M52-22l8-11M62-20l8-11" ${st}/></g>`;
+  if(k==='m')return ends(28,72)+`<circle cx="50" r="22" ${st}/><path d="M41 9V-9L50 3 59-9V9" transform="rotate(${vert?-90:0} 50 0)" fill="none" stroke="#22304f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(k==='z')return ends(32,68)+`<path d="M30 14A20 20 0 0 1 70 14Z" ${st}/>`;
+ }
+ if(k==='w')return wire(0,100);
+ if(k==='b')return `<g ${fl}>${ends(16,86)}<rect x="14" y="-19" width="66" height="38" rx="7" fill="#22304f"/><path d="M56-19H73a7 7 0 0 1 7 7V12a7 7 0 0 1-7 7H56Z" fill="#e8443a"/><rect x="80" y="-8" width="7" height="16" rx="2" fill="#c9ced9"/><rect x="18" y="-15" width="58" height="6" rx="3" fill="#fff" opacity=".28"/><path d="M62 2h12M68-4v12M22 2h11" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+ if(k==='l')return ends(24,76)+lamp+`<circle cx="50" r="27" fill="#8d98ab"/><circle cx="50" r="22" fill="${a>.05?(a>.4?'#fff3a6':a>.2?'#ffe261':'#f3cd6b'):'#e6edf2'}"/><path d="M37 5l6-11 7 11 7-11 6 11" fill="none" stroke="${a>.05?'#e0601a':'#7b8699'}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M36-9A17 17 0 0 1 47-17" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ if(k==='s')return ends(22,78)+`<rect x="14" y="-19" width="72" height="38" rx="9" fill="#2f8fb8"/><rect x="14" y="8" width="72" height="11" rx="5" fill="#236f91"/><circle cx="28" cy="0" r="6" fill="#ffcb3d"/><circle cx="72" cy="0" r="6" fill="#ffcb3d"/><path d="M28 0L${p.c?'72 0':'64-30'}" stroke="#22304f" stroke-width="8" stroke-linecap="round"/><circle cx="${p.c?72:64}" cy="${p.c?0:-30}" r="7" fill="#e8443a"/>`;
+ if(k==='r')return ends(22,78)+`<rect x="20" y="-13" width="60" height="26" rx="11" fill="#e9cf9f"/><path d="M34-13V13" stroke="#f0b400" stroke-width="6"/><path d="M46-13V13" stroke="#7a3fa0" stroke-width="6"/><path d="M58-13V13" stroke="#222" stroke-width="6"/><path d="M70-12V12" stroke="#b8860b" stroke-width="4"/>`;
+ if(k==='d')return (bad?'':ld)+`<g ${fl}>${ends(28,72)}<path d="M28-19H52a19 19 0 0 1 0 38H28Z" fill="${bad?'#4b4b55':a>.005?'#ff4f45':'#c98a86'}"/><rect x="24" y="-22" width="8" height="44" rx="2" fill="#8b2f2a"/><path d="M38 0H58M51-7l8 7-8 7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`+(bad?`<path d="M40-30q-8-8 0-16t0-14M58-28q-8-8 0-16t0-14" stroke="#7b8699" stroke-width="5" fill="none" stroke-linecap="round"/>`:'');
+ if(k==='m')return ends(24,76)+`<circle cx="50" r="25" fill="#5d6b85"/><circle cx="50" r="19" fill="#7f8da8"/><g transform="translate(50 0)"><g class="${a>.05?'spin'+(i*(p.d||1)<0?' l':''):''}">${[0,120,240].map(r=>`<path d="M0 0C-14-12-12-34 2-38C12-30 10-12 0 0" fill="#e8443a" transform="rotate(${r})"/>`).join('')}</g><circle r="6" fill="#ffcb3d"/></g>`;
+ if(k==='z')return ends(24,76)+`<circle cx="50" r="25" fill="#22304f"/><circle cx="50" r="17" fill="#3b4c74"/><circle cx="50" r="5" fill="#0f1830"/>${a>.05?'<g class="ring"><path d="M24-26A37 37 0 0 1 76-26M16-36A50 50 0 0 1 84-36" stroke="#e8443a" stroke-width="5" fill="none" stroke-linecap="round"/></g>':''}`;
+ if(k==='k')return `<path d="M34 0H96" stroke="#a7b1c2" stroke-width="8" stroke-linecap="round"/><ellipse cx="22" rx="21" ry="14" fill="#a7b1c2"/><ellipse cx="21" cy="1" rx="14" ry="8" fill="#d9dfe8"/>`;
+ if(k==='c')return ends(24,76)+`<circle cx="50" r="26" fill="#c98a2c"/><circle cx="50" r="20" fill="#eebb4d"/><path d="M50-9l3 6 6 1-5 5 1 6-5-3-5 3 1-6-5-5 6-1Z" fill="#a86d1a"/>`;
+ if(k==='o')return `<rect x="4" y="-9" width="92" height="18" rx="6" fill="#b87a45"/><path d="M12-2H60M34 4H88" stroke="#8c5729" stroke-width="2.5" stroke-linecap="round"/>`;
+ if(k==='g')return `<rect x="8" y="-16" width="84" height="32" rx="8" fill="#f08fa6"/><path d="M40-16H84a8 8 0 0 1 8 8V8a8 8 0 0 1-8 8H40Z" fill="#4f9fd0"/>`;
+ return ''}
+const pos=e=>`translate(${M+e[1]*U} ${M+e[2]*U})${e[0]==='v'?' rotate(90)':''}`;
+function draw(){
+ const L=cur(),h=M*2+rows()*U;$('board').setAttribute('viewBox',`0 0 380 ${h}`);let s='';
+ for(let y=20;y<h;y+=20)for(let x=20;x<380;x+=20)s+=`<circle cx="${x}" cy="${y}" r="1.6" fill="#d3dbe6"/>`;
+ const E=Object.entries(P),dir={b:1,d:1};
+ for(const [e,p] of E)if(!p.fix)s+=`<g class="slot" data-e="${e}" role="button" tabindex="0" aria-label="${p.k?N[p.k]+(p.k==='s'?(p.c?', geschlossen':', offen'):''):'Freie Stelle'}" transform="${pos(e)}"><rect x="16" y="-34" width="68" height="68" fill="transparent"/><rect x="${lv<0?18:8}" y="${lv<0&&!p.k?-9:-28}" width="${lv<0?64:84}" height="${lv<0&&!p.k?18:56}" rx="${lv<0&&!p.k?9:12}" fill="${p.k?'#fff6d9':'#eef2f7'}" ${p.k?'':`class="hole" stroke="${lv<0?'#d3dbe6':'#8d98ab'}" stroke-width="${lv<0?2:3.5}" stroke-dasharray="8 7"`}/></g>`;
+ const order=E.filter(([,p])=>p.k).sort((a,b)=>(a[1].k!=='w')-(b[1].k!=='w'));
+ for(const [e,p] of order)s+=`<g ${p.fix&&p.k==='s'?'class="slot"':''} data-e="${e}" style="pointer-events:none" transform="${pos(e)}">${art(p,C.I[e],sym,e[0]==='v')}</g>`;
+ const kn=new Set(order.flatMap(([e])=>ends(e)));for(const n of kn)s+=`<circle cx="${M+n%4*U}" cy="${M+(n>>2)*U}" r="${sym?5:8}" fill="${sym?'#22304f':'#a3511c'}"/>${sym?'':`<circle cx="${M+n%4*U-2}" cy="${M+(n>>2)*U-2}" r="3" fill="#f0a467"/>`}`;
+ s+='<g id="fl" style="pointer-events:none"></g>';
+ if(C.short)s+=`<g transform="translate(190 ${h/2})" style="pointer-events:none"><rect x="-92" y="-24" width="184" height="48" rx="14" fill="#d8372e"/><text text-anchor="middle" y="9" font-size="25" font-weight="800" fill="#fff" font-family="'Baloo 2',sans-serif">Kurzschluss!</text></g>`;
+ $('board').innerHTML=s;
+ shift=E.filter(([e])=>C.I[e]).flatMap(([e])=>[0,1,2].map(k=>({e,k})));
+ $('fl').innerHTML=shift.map(()=>`<circle r="5" fill="#ffe14d" stroke="#22304f" stroke-width="2"/>`).join('');
+ $('goals').innerHTML=L.g.map((g,i)=>`<li class="${got[i]?'ok':''}">${g[0]}</li>`).join('');
+ const T=Object.entries(tray).filter(([,n])=>n>0);
+ $('tray').innerHTML=T.map(([k,n])=>`<button data-k="${k}" aria-pressed="${sel===k}"><svg viewBox="-4 -44 108 74">${art({k,d:1})}</svg>${N[k]}${lv>=0&&n>1?`<i>${n}</i>`:''}</button>`).join('')||'<span>Alle Teile sind eingebaut.</span>';
+ $('del').setAttribute('aria-pressed',sel==='x');let h2=0;if(C.on('z')&&snd&&ac&&!$('dlg').open)h2=.03;if(hum)hum.gain.setTargetAtTime(h2,ac.currentTime,.02);
+}
+function say(t,x){if(t)$('ti').textContent=t;$('tx').textContent=x}
+function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator();hum=ac.createGain();hum.gain.value=0;o.type='square';o.frequency.value=330;o.connect(hum).connect(ac.destination);o.start()}if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
+function tone(h,t0=0,d=.18,v=.07){if(!snd||!ac)return;const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime+t0;o.type='triangle';o.frequency.value=h;q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q).connect(ac.destination);o.start(t);o.stop(t+d)}
+let was='';
+function update(changed){
+ const L=cur();solve();if(changed)got=got.map((g,i)=>g&&!!L.g[i][2]);
+ L.g.forEach((g,i)=>{if(!got[i]&&g[1](C)){got[i]=true;tone(660);tone(880,.09)}});
+ const s=C.short?'k':C.burn?'b':'';
+ if(s&&s!==was){say('Halt!',s==='k'?'Der Strom nimmt eine Abkürzung ohne Lampe. Nimm ein Kabel aus der Abkürzung weg.':'Zu viel Strom, die LED qualmt! Sie braucht einen Widerstand im selben Weg.');tone(120,0,.4,.12)}
+ else if(!s&&was)say(L.t,L.x);was=s;draw();
+ if(L.g.length&&got.every(Boolean)&&!done){done=true;const at=lv;[523,659,784].forEach((h,i)=>tone(h,.2+i*.1,.3));setTimeout(()=>{if(done&&lv===at&&!$('dlg').open)win()},1500)}
+}
+function load(n,s){
+ lv=n;const L=cur();P={};tray={...L.y};sel=null;done=false;was='';got=L.g.map(()=>false);
+ if(n<0){for(let y=0;y<4;y++)for(let x=0;x<4;x++){if(x<3)P['h'+x+y]={};if(y<3)P['v'+x+y]={}}for(const k of 'wblsrdmz')tray[k]=99}
+ else for(const [e,v] of Object.entries(L.b))P[e]=v?{k:v[0],d:v[1]==='-'?-1:1,fix:1}:L.p?.[e]?{k:L.p[e],d:1}:{};
+ const old=s||(n<0&&db.free&&{P:db.free});if(old&&old.P&&Object.keys(P).every(e=>old.P[e])){P=old.P;if(s){tray=s.tray;got=s.got}}
+ say(L.t,L.x);update(false);save();
+}
+function put(e,k){const p=P[e];if(!p||p.fix||!(tray[k]>0))return;audio();if(p.k&&tray[p.k]<90||p.k&&lv>=0)tray[p.k]=(tray[p.k]||0)+1;P[e]={k,d:cur().f?.[k]||1,c:false};if(lv>=0)tray[k]--;sel=null;tone(300,0,.08);update(true);keep()}
+function take(e){const p=P[e];if(lv>=0)tray[p.k]=(tray[p.k]||0)+1;P[e]={};tone(200,0,.08);update(true);keep()}
+const keep=()=>{if(lv<0){db.free=P;save()}};
+function tap(e){
+ const p=P[e];if(!p||done)return;audio();
+ if(sel==='x'){if(p.k&&!p.fix){sel=null;say(0,cur().x);take(e)}return}
+ if(sel)return put(e,sel);
+ if(!p.k){const t=Object.keys(tray).filter(k=>tray[k]>0);if(t.length===1)return put(e,t[0]);say(0,t.length?'Such dir zuerst unten ein Teil aus.':'Nimm zuerst ein Teil von der Tafel.');return}
+ if(p.k==='s'){p.c=!p.c;tone(p.c?500:350,0,.07);update(false);keep();return}
+ if('bd'.includes(p.k)&&!(lv<0&&p.t)){p.d=-(p.d||1);if(lv<0)p.t=1;tone(420,0,.07);update(true);keep();return}
+ take(e)}
+const dlg=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal();draw()};
+function win(){
+ const L=cur(),i=lv;db.d[i]=1;save();let miss=false;
+ const o=L.o.map((t,j)=>({t,j})).sort((a,b)=>((a.j*7+i*5)%3)-((b.j*7+i*5)%3));
+ dlg(`<h2>Geschafft!</h2><p>${L.a}</p><p><b>${L.q}</b></p><div id="opts">${o.map(q=>`<button data-j="${q.j}">${q.t}</button>`).join('')}</div><p id="fb" aria-live="polite"></p><button class="go" id="nx" hidden>${i+1<LV.length?'Nächstes Level':'Frei basteln'}</button>`);
+ $('opts').onclick=e=>{const b=e.target.closest('button');if(!b||!$('nx').hidden)return;if(b.dataset.j==='0'){b.className='r';$('fb').textContent=miss?'Genau, jetzt stimmt es!':'Richtig! Du bekommst einen Zusatzstern.';if(!miss)db.q[i]=1;save();$('nx').hidden=false;tone(784);tone(1047,.1,.3)}else{miss=true;b.className='f';$('fb').textContent='Noch nicht ganz. Probier eine andere Antwort.';tone(180,0,.2)}};
+ $('nx').onclick=()=>{$('dlg').close();load(i+1<LV.length?i+1:-1)}}
+const star=f=>`<path d="M11 1l3 7 7 .6-5.400 4.700 1.700 7.200L11 16.700 4.700 20.500l1.700-7.200L1 8.600 8 8Z" fill="${f?'#d8372e':'#fff'}" stroke="#22304f" stroke-width="1.500"/>`;
+function map(){
+ dlg(`<h2>Werkstatt</h2><div id="list">${LV.map((l,i)=>`<button data-i="${i}"><b>${i+1}</b><span>${l.t}</span><svg viewBox="0 0 46 22" role="img" aria-label="${(db.d[i]?1:0)+(db.q[i]?1:0)} von 2 Sternen">${star(db.d[i])}<g transform="translate(24)">${star(db.q[i])}</g></svg></button>`).join('')}<button data-i="-1"><b>+</b><span>Freies Basteln</span></button></div><p class="safe"><b>Wichtig:</b> Bastle nur mit kleinen Batterien. Steckdosen sind lebensgefährlich! Kurzschlüsse baust du nur hier im Spiel.</p><button class="go" id="cl">Schließen</button>`);
+ $('cl').onclick=()=>$('dlg').close();$('list').onclick=e=>{const b=e.target.closest('button');if(b){$('dlg').close();load(+b.dataset.i)}}}
+function frame(t){const g=$('fl');if(g)shift.forEach((s,i)=>{const c=g.children[i],I=C.I[s.e];if(!c||!I)return;const v=Math.min(1.6,.25+Math.sqrt(Math.abs(I))*.9);let q=(s.k/3+(calm?0:t/1000*v))%1;if(I<0)q=1-q;const x=M+s.e[1]*U,y=M+s.e[2]*U;c.setAttribute('cx',s.e[0]==='h'?x+q*U:x);c.setAttribute('cy',s.e[0]==='v'?y+q*U:y)});requestAnimationFrame(frame)}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function start(d){
+ const coil=[[22,44,-50],[30,29,-28],[45,20,-8],[61,20,12],[75,29,34]];
+ $('igel').innerHTML=`<ellipse cx="50" cy="92" rx="38" ry="5" fill="#d99a14"/>${coil.map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 14C-9 10-9 6 0 6S9 2 0 0-9-6 0-7 8-11 0-15" fill="none" stroke="#a3511c" stroke-width="6" stroke-linecap="round"/><path d="M0 14C-9 10-9 6 0 6S9 2 0 0-9-6 0-7 8-11 0-15" fill="none" stroke="#ec8f4c" stroke-width="2.5" stroke-linecap="round"/></g>`).join('')}<path d="M12 88C6 50 26 32 50 32S94 50 88 88Z" fill="#8a4a24"/><path d="M24 88C18 62 32 50 50 50S82 62 76 88Z" fill="#fbe3bd"/><path d="M64 53C78 60 80 74 76 88H66C72 74 72 62 64 53" fill="#eac592"/><circle cx="39" cy="65" r="5" fill="#22304f"/><circle cx="61" cy="65" r="5" fill="#22304f"/><circle cx="41" cy="63" r="1.7" fill="#fff"/><circle cx="63" cy="63" r="1.7" fill="#fff"/><ellipse cx="50" cy="73" rx="5" ry="3.800" fill="#22304f"/><path d="M42 79Q50 86 58 79" fill="none" stroke="#22304f" stroke-width="2.500" stroke-linecap="round"/><path d="M30 40H70" stroke="#d8372e" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="40" r="7" fill="#ffe14d" stroke="#22304f" stroke-width="2.500"/>`;
+ $('board').onclick=e=>{const g=e.target.closest('[data-e]');if(g)tap(g.dataset.e)};
+ $('board').onkeydown=e=>{const g=e.target.closest('[data-e]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const id=g.dataset.e;tap(id);$('board').querySelector(`.slot[data-e="${id}"]`)?.focus()}};
+ let drag=null;
+ $('tray').onpointerdown=e=>{const b=e.target.closest('button');if(!b||done)return;drag={k:b.dataset.k,x:e.clientX,y:e.clientY};try{b.releasePointerCapture(e.pointerId)}catch{}};
+ $('tray').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;audio();sel=sel===b.dataset.k?null:b.dataset.k;if(sel)say(0,'Tippe jetzt auf eine freie Stelle.');draw()};
+ addEventListener('pointermove',e=>{if(!drag)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10){drag.g=document.createElementNS('http://www.w3.org/2000/svg','svg');drag.g.id='ghost';drag.g.setAttribute('viewBox','-4 -36 108 66');drag.g.innerHTML=art({k:drag.k,d:1});document.body.append(drag.g)}if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}});
+ const end=e=>{const q=drag;drag=null;if(!q||!q.g)return;q.g.remove();if(e.type==='pointerup')for(const dy of [-22,0]){const t=document.elementFromPoint(e.clientX,e.clientY+dy)?.closest('.slot');if(t){put(t.dataset.e,q.k);break}}};
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ $('map').onclick=()=>{audio();map()};$('tip').onclick=()=>say(0,cur().h);
+ $('re').onclick=()=>{if(lv<0)db.free=null;load(lv)};
+ $('del').onclick=()=>{if(done)return;sel=sel==='x'?null:'x';say(0,sel?'Tippe auf das Teil, das weg soll.':cur().x);draw()};
+ $('sym').onclick=()=>{sym=!sym;$('sym').setAttribute('aria-pressed',sym);$('sym').textContent=sym?'Bilder':'Schaltplan';draw()};
+ $('snd').textContent=snd?'Ton an':'Ton aus';$('snd').onclick=()=>{snd=!snd;audio();$('snd').textContent=snd?'Ton an':'Ton aus';save();draw()};
+ $('dlg').addEventListener('cancel',e=>{if($('nx'))e.preventDefault()});$('dlg').addEventListener('close',()=>draw());
+ try{const y=window.speechSynthesis;if(y){$('talk').hidden=false;$('talk').onclick=()=>{y.cancel();const u=new SpeechSynthesisUtterance($('ti').textContent+'. '+$('tx').textContent);u.lang='de-DE';u.rate=.95;y.speak(u)}}}catch{}
+ document.addEventListener('visibilitychange',()=>{if(hum){if(document.hidden)hum.gain.value=0;else draw()}});
+ const ok=d&&d.P&&(d.lv===-1||LV[d.lv]);load(ok?d.lv:db.lv===-1||LV[db.lv]?db.lv:0,ok?d:null);requestAnimationFrame(frame);
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({lv,P,tray,got}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
